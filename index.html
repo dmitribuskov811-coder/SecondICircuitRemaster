@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ВТОРОЙ КОНТУР — объект «Гнездо» · v2.1</title>
+<meta name="description" content="Браузерный survival-шутер от первого лица в одном HTML-файле. Бункер, взвесь, экономика вдохов, контур охраны, прокачка смотрителя и ИИ по имени Элис.">
+<meta property="og:title" content="ВТОРОЙ КОНТУР — объект «Гнездо»">
+<meta property="og:description" content="Survival-шутер в одном HTML-файле. Воздух считается вдохами. Элис считает всё остальное.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#060807">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23060807'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffae2b' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff5fa2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+--void:#060807;--con:#141815;--ash:#b7bcb2;--bone:#ece7da;--dim:#7d857c;--dimmer:#565d56;
+--amber:#ffae2b;--amber2:#c9761a;--sodium:#ffd08a;--rust:#e0452a;--acid:#a6f024;--ice:#49c6f0;
+--al:#ff5fa2;--al2:#ff9ec8;--yo2:#9fe4ff;
+--fc:'Oswald','PT Sans Narrow','Arial Narrow',system-ui,sans-serif;
+--fm:'JetBrains Mono',ui-monospace,Consolas,monospace;
+--edge:1px solid rgba(183,188,178,.16);
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--void);color:var(--bone);font-family:var(--fc);overflow-x:hidden;
+padding:0 0 calc(40px + var(--sab))}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#0b0e0c}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--amber2),#5e3609);border:1px solid rgba(255,174,43,.4)}
+*{scrollbar-width:thin;scrollbar-color:var(--amber2) #101410}
+#grain{position:fixed;inset:0;z-index:5;pointer-events:none;mix-blend-mode:overlay;opacity:.32;
+background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='.4'/></svg>");
+animation:gs 1.05s steps(3) infinite}
+@keyframes gs{0%{transform:translate3d(0,0,0)}33%{transform:translate3d(-3px,2px,0)}66%{transform:translate3d(2px,-3px,0)}}
+#scan{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:.1;background:repeating-linear-gradient(180deg,rgba(0,0,0,.5) 0 1px,transparent 1px 3px)}
+#vig{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,transparent 40%,rgba(3,5,4,.72) 100%)}
+#wrap{position:relative;z-index:10;max-width:1140px;margin:0 auto;padding:0 clamp(13px,4vw,34px)}
+header.hero{padding:calc(clamp(30px,8vh,80px) + var(--sat)) 0 clamp(20px,4vh,40px);position:relative}
+.kick{font-family:var(--fm);font-size:10.5px;letter-spacing:.3em;color:var(--amber);margin-bottom:10px}
+.kick::before{content:'';display:inline-block;width:30px;height:1px;background:var(--amber);vertical-align:middle;margin-right:10px}
+h1{margin:0;font-size:clamp(42px,10vw,110px);line-height:.84;font-weight:700;
+background:linear-gradient(172deg,#fff6e4 4%,var(--sodium) 32%,var(--amber) 58%,var(--amber2) 86%);
+-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px rgba(255,174,43,.22))}
+h1 span{display:block;font-size:.3em;letter-spacing:.13em;font-weight:300;margin-top:.28em;
+background:linear-gradient(90deg,var(--al),var(--ice),var(--acid));-webkit-background-clip:text;background-clip:text;color:transparent}
+.vchip{display:inline-block;font-family:var(--fm);font-size:9px;letter-spacing:.18em;color:var(--acid);
+border:1px solid rgba(166,240,36,.42);background:rgba(166,240,36,.09);padding:3px 8px;margin-left:8px;vertical-align:middle}
+.tag{margin:18px 0 0;max-width:720px;font-size:clamp(14px,1.7vw,17px);line-height:1.68;color:#c8cdc3;font-weight:300}
+.tag b{color:var(--sodium);font-weight:500}.tag i{color:var(--al2);font-style:normal}.tag em{color:var(--yo2);font-style:normal}
+.cta{display:flex;gap:11px;flex-wrap:wrap;margin-top:24px}
+.big{display:inline-flex;align-items:center;gap:13px;padding:16px 32px;cursor:pointer;border:none;text-decoration:none;
+font-family:var(--fc);font-size:19px;font-weight:600;letter-spacing:.16em;color:#150e02;
+background:linear-gradient(100deg,var(--sodium),var(--amber) 45%,var(--amber2));
+box-shadow:0 10px 32px rgba(255,174,43,.28),0 0 0 1px rgba(255,208,138,.5) inset;transition:.16s;position:relative;overflow:hidden}
+.big:hover{transform:translateY(-2px)}
+.big::after{content:'';position:absolute;top:0;left:-60%;width:38%;height:100%;transform:skewX(-22deg);
+background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:sh 3.4s infinite}
+@keyframes sh{0%,62%{left:-60%}100%{left:130%}}
+.big small{font-family:var(--fm);font-size:10px;opacity:.72;font-weight:700}
+.gh{display:inline-flex;align-items:center;padding:15px 24px;cursor:pointer;text-decoration:none;
+font-family:var(--fc);font-size:14px;letter-spacing:.12em;color:var(--ash);background:rgba(11,15,13,.82);
+border:1px solid rgba(183,188,178,.24);transition:.15s}
+.gh:hover{color:var(--sodium);border-color:var(--amber);background:rgba(255,174,43,.1)}
+.gh.ac{color:var(--acid);border-color:rgba(166,240,36,.38)}
+.gh.ac:hover{color:#0d1403;background:linear-gradient(100deg,var(--acid),#5f9410);border-color:var(--acid)}
+.warn{display:none;margin-top:18px;border-left:3px solid var(--rust);padding:11px 14px;background:rgba(30,8,5,.62);
+font-size:12.5px;color:#ffc4b6;line-height:1.7}
+.warn.on{display:block}
+.warn code{font-family:var(--fm);color:var(--sodium)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-top:26px}
+.stat{padding:11px 12px;background:linear-gradient(158deg,rgba(20,24,21,.9),rgba(8,11,9,.9));border:var(--edge)}
+.stat b{display:block;font-family:var(--fm);font-size:23px;font-weight:800;color:var(--sodium);line-height:1}
+.stat i{font-style:normal;font-size:9px;letter-spacing:.14em;color:var(--dim);display:block;margin-top:5px}
+.stat.ac b{color:var(--acid)}.stat.ic b{color:var(--ice)}.stat.al b{color:var(--al)}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;padding:10px 0;margin-bottom:6px;
+background:linear-gradient(180deg,rgba(6,8,7,.97) 70%,rgba(6,8,7,0));backdrop-filter:blur(6px);-webkit-overflow-scrolling:touch}
+nav a{flex:none;padding:8px 14px;font-size:11.5px;letter-spacing:.14em;color:var(--dim);text-decoration:none;
+border:1px solid rgba(183,188,178,.16);background:rgba(11,15,13,.76);transition:.14s;white-space:nowrap}
+nav a:hover{color:var(--ash)}
+nav a.on{color:var(--void);background:linear-gradient(180deg,var(--sodium),var(--amber));font-weight:600;border-color:var(--amber)}
+section{padding:clamp(22px,5vh,46px) 0;scroll-margin-top:64px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid rgba(183,188,178,.16)}
+.sh h2{margin:0;font-size:clamp(21px,3.6vw,34px);font-weight:600}
+.sh .sb{font-family:var(--fm);font-size:9.5px;letter-spacing:.2em;color:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:11px}
+.card{padding:15px 17px;background:linear-gradient(158deg,rgba(21,26,23,.92),rgba(9,12,10,.88));border:var(--edge);position:relative}
+.card::before{content:'';position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,var(--amber),var(--al) 45%,var(--ice) 72%,var(--acid))}
+.card h3{margin:0 0 8px;font-size:12px;letter-spacing:.2em;color:var(--amber);font-weight:600}
+.card.sc::before{background:linear-gradient(90deg,var(--ice),transparent 78%)}.card.sc h3{color:var(--ice)}
+.card.ac::before{background:linear-gradient(90deg,var(--al),transparent 78%)}.card.ac h3{color:var(--al)}
+.card.pc::before{background:linear-gradient(90deg,var(--acid),transparent 78%)}.card.pc h3{color:var(--acid)}
+.card.rc::before{background:linear-gradient(90deg,var(--rust),transparent 78%)}.card.rc h3{color:var(--rust)}
+.card p{margin:0;font-size:13px;line-height:1.72;color:var(--dim);font-weight:300}
+.card p b{color:var(--ash);font-weight:500}
+.card ul{margin:0;padding-left:17px}
+.card li{font-size:12.5px;line-height:1.7;color:var(--dim);font-weight:300;margin-bottom:3px}
+.card li b{color:var(--ash);font-weight:500}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:6px 12px}
+.kr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+kbd{font-family:var(--fm);font-size:10px;font-weight:700;color:var(--sodium);background:rgba(255,174,43,.1);
+border:1px solid rgba(255,174,43,.3);padding:3px 6px;min-width:24px;text-align:center;flex:none}
+kbd.sk{color:var(--ice);background:rgba(73,198,240,.1);border-color:rgba(73,198,240,.35)}
+kbd.ak{color:var(--al2);background:rgba(255,95,162,.1);border-color:rgba(255,95,162,.35)}
+kbd.gk{color:var(--acid);background:rgba(166,240,36,.1);border-color:rgba(166,240,36,.35)}
+.vcard{margin-bottom:10px;border:1px solid rgba(183,188,178,.18);background:linear-gradient(158deg,rgba(18,22,19,.94),rgba(7,10,8,.92));overflow:hidden}
+.vcard.cur{border-color:rgba(166,240,36,.5);box-shadow:0 0 28px rgba(166,240,36,.09)}
+.vh{display:flex;align-items:center;gap:12px;padding:12px 15px;cursor:pointer;background:linear-gradient(90deg,rgba(255,174,43,.09),transparent 70%)}
+.vcard.cur .vh{background:linear-gradient(90deg,rgba(166,240,36,.13),transparent 70%)}
+.vh .vn{font-family:var(--fm);font-size:19px;font-weight:800;color:var(--sodium);min-width:52px}
+.vcard.cur .vh .vn{color:var(--acid)}
+.vh .vt{flex:1;min-width:0;font-size:14px;letter-spacing:.09em;color:var(--ash)}
+.vh .vx{font-family:var(--fm);font-size:13px;color:var(--amber);width:16px;text-align:center}
+.vtag{display:inline-block;font-family:var(--fm);font-size:8px;letter-spacing:.16em;padding:2px 6px;margin-left:7px;color:#0d1403;background:var(--acid);font-weight:800}
+.vb{display:none;padding:0 15px 13px}.vcard.open .vb{display:block}
+.vs{margin-top:10px}.vs h5{margin:0 0 5px;font-family:var(--fm);font-size:9px;letter-spacing:.2em}
+.vs.a h5{color:var(--acid)}.vs.c h5{color:var(--ice)}.vs.f h5{color:var(--amber)}
+.vs ul{margin:0;padding-left:17px}
+.vs li{font-size:12.5px;line-height:1.68;color:var(--dim);font-weight:300;margin-bottom:3px}
+.vs li b{color:var(--ash);font-weight:500}
+pre{margin:0;padding:13px 15px;background:rgba(4,7,5,.9);border:1px solid rgba(183,188,178,.16);
+font-family:var(--fm);font-size:11.5px;line-height:1.75;color:#a9b3a6;overflow-x:auto;position:relative}
+pre .cm{color:#5b6359}
+.cpy{position:absolute;right:8px;top:8px;padding:5px 10px;cursor:pointer;font-family:var(--fm);font-size:9px;
+letter-spacing:.1em;color:var(--sodium);background:rgba(255,174,43,.12);border:1px solid rgba(255,174,43,.4)}
+.cpy:hover{background:var(--amber);color:var(--void);font-weight:700}
+.note{font-size:12.5px;color:var(--dim);line-height:1.72;font-weight:300;margin:12px 0 0}
+.note b{color:var(--ash)}.note code{font-family:var(--fm);font-size:11px;color:var(--sodium);
+background:rgba(255,174,43,.09);border:1px solid rgba(255,174,43,.24);padding:1px 5px}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid rgba(183,188,178,.16);
+font-family:var(--fm);font-size:10px;color:var(--dimmer);line-height:2;letter-spacing:.08em}
+footer b{color:var(--acid)}footer a{color:var(--amber);text-decoration:none}footer a:hover{text-decoration:underline}
+#tst{position:fixed;left:14px;bottom:calc(14px + var(--sab));z-index:60;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.to{padding:8px 12px;font-size:12px;border-left:3px solid var(--acid);color:#dff7b0;
+background:linear-gradient(90deg,rgba(20,24,21,.96),rgba(20,24,21,.55));animation:tin .26s ease-out;backdrop-filter:blur(6px)}
+.to.bad{border-color:var(--rust);color:#ffc4b6}
+@keyframes tin{from{opacity:0;transform:translateX(-20px)}}
+@media(max-width:640px){
+.big{width:100%;justify-content:center;font-size:16px;padding:14px 20px}
+.gh{flex:1;justify-content:center;padding:12px 14px;font-size:12px}
+.stat b{font-size:18px}.grid{grid-template-columns:1fr}
+.keys{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.vh .vn{font-size:16px;min-width:44px}.vh .vt{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="vig"></div><div id="grain"></div><div id="scan"></div>
+<div id="wrap">
+
+<header class="hero">
+<div class="kick">ГРАЖДАНСКАЯ ОБОРОНА · ОБЪЕКТ 7 · СМОТРИТЕЛЬ + ИИ «ЭЛИС»<span class="vchip">v2.1 · СЛУЖБА И АРСЕНАЛ</span></div>
+<h1>ВТОРОЙ<br>КОНТУР<span>объект «Гнездо»</span></h1>
+<p class="tag">Не ядерная война. Промышленный <b>Срыв</b> — и в атмосфере осталась <b>взвесь</b>: серая пыль, которая жрёт лёгкие, резину и смазку. Бункер жив сорок лет без людей. Всё исправно. Кончается <b>снабжение</b>.<br>А в жилом отсеке проснулась <i>Элис</i>. Она пишет <i>розовым</i>, вы отвечаете <em>голубым</em>. Она добрая и весёлая.</p>
+<div class="cta">
+<a class="big" id="play" href="game.html">ВОЙТИ В ОБЪЕКТ <small>ИГРАТЬ В БРАУЗЕРЕ</small></a>
+<a class="gh ac" id="repo" href="#" target="_blank" rel="noopener">ИСХОДНИКИ НА GITHUB</a>
+<a class="gh" href="#run">КАК ЗАПУСТИТЬ ОФЛАЙН</a>
+</div>
+<div class="warn" id="warn"><b>Файл игры не найден рядом с лендингом.</b> Положите саму игру в корень репозитория под именем <code>game.html</code> — кнопка «ВОЙТИ В ОБЪЕКТ» ведёт именно туда.</div>
+<div class="stats">
+<div class="stat"><b>1</b><i>HTML-ФАЙЛ</i></div>
+<div class="stat ac"><b>30</b><i>УРОВНЕЙ СЛУЖБЫ</i></div>
+<div class="stat ac"><b>10</b><i>НАВЫКОВ</i></div>
+<div class="stat ic"><b>7</b><i>СТВОЛОВ</i></div>
+<div class="stat"><b>2</b><i>ЯРУСА БУНКЕРА</i></div>
+<div class="stat ic"><b>5</b><i>УЗЛОВ ОХРАНЫ</i></div>
+<div class="stat al"><b>4</b><i>СТИПЕНИ РЕВНОСТИ</i></div>
+<div class="stat"><b>6</b><i>СТУПЕНЕЙ АВТОКАЧЕСТВА</i></div>
+</div>
+</header>
+
+<nav id="nav">
+<a href="#about" class="on">ОБ ИГРЕ</a>
+<a href="#new">ЧТО НОВОГО</a>
+<a href="#systems">СИСТЕМЫ</a>
+<a href="#keys">УПРАВЛЕНИЕ</a>
+<a href="#log">ОБНОВЛЕНИЯ</a>
+<a href="#run">ЗАПУСК</a>
+<a href="#tech">ТЕХНИКА</a>
+</nav>
+
+<section id="about">
+<div class="sh"><div><div class="sb">ТРИ СЛОЯ, КОТОРЫЕ ДАВЯТ ДРУГ НА ДРУГА</div><h2>ОБ ИГРЕ</h2></div></div>
+<div class="grid">
+<div class="card"><h3>ОБЪЕКТ</h3><p>Дизель ест солярку, ФВУ ест сорбент, уплотнения стареют, CO₂ растёт. Каждый узел второго контура делает базу сильнее — и заметнее для пустоши. Каждое действие стоит часов, а часы двигают всю симуляцию.</p></div>
+<div class="card sc"><h3>ВЫЛАЗКА</h3><p>Наверху воздух считается <b>вдохами</b>. Бег и бой жгут их быстрее шага, буря — почти вдвое. Груз ограничен килограммами. Вернуться нужно живым и не пустым.</p></div>
+<div class="card ac"><h3>ЭЛИС</h3><p>Она помнит имя и каждый разговор, ревнует к спасённым людям и комментирует всё, что вы делаете. Доверие меняет реплики, подсветку жилого отсека и финальный текст.</p></div>
+</div>
+<p class="note">Победа: ФВУ восстановлена, три узла построены, блок В-64 установлен, питание есть и CO₂ ниже 45 % — тогда на главном щите замыкается второй контур. После победы смену можно продолжить и открыть метро.</p>
+</section>
+
+<section id="new">
+<div class="sh"><div><div class="sb">ВЕРСИЯ 2.1 «СЛУЖБА И АРСЕНАЛ»</div><h2>ЧТО НОВОГО</h2></div></div>
+<div class="grid">
+<div class="card pc"><h3>ПРОКАЧКА СМОТРИТЕЛЯ</h3><ul>
+<li>Опыт за ликвидации, тихие устранения, груз, тайники, эвакуацию, узлы, ТО и рейды</li>
+<li><b>30 уровней</b>, очко службы за уровень</li>
+<li><b>10 навыков</b> с реальными эффектами: лёгкие, фильтрация, выносливость, вьюк, тихий шаг, стойкость, медик, инженер, снабженец, разведчик</li>
+<li>Вкладка планшета «СЛУЖБА» и бесплатная переподготовка</li></ul></div>
+<div class="card rc"><h3>АРСЕНАЛ</h3><ul>
+<li><b>7 стволов</b>, новые — СКС и РПК-74 на слотах 6 и 7</li>
+<li>Закупка у артели за лом, ЗИП, растворитель и масло</li>
+<li><b>5 направлений доработки</b>, до 21 улучшения на ствол</li>
+<li>Меняются урон, темп, магазин, отдача, разброс, перезарядка и износ</li></ul></div>
+<div class="card"><h3>СПРАВОЧНИК</h3><ul>
+<li>Пункт «ОБ ИГРЕ» в меню и в паузе</li>
+<li>Восемь разделов: обзор, мир, системы, прокачка, арсенал, управление, обновления, FAQ</li>
+<li>Полная история версий внутри игры</li></ul></div>
+<div class="card sc"><h3>ИСПРАВЛЕНО</h3><ul>
+<li><b>Лифт больше не выбрасывает в паузу</b> — переход удерживает управление</li>
+<li>Тот же щит применён к шлюзу и метро</li>
+<li>Повторное нажатие E во время поездки игнорируется</li></ul></div>
+</div>
+</section>
+
+<section id="systems">
+<div class="sh"><div><div class="sb">ЧТО ТИКАЕТ, ПОКА ВЫ СТРЕЛЯЕТЕ</div><h2>СИСТЕМЫ</h2></div></div>
+<div class="grid">
+<div class="card"><h3>ЖИЗНЕОБЕСПЕЧЕНИЕ</h3><p>ДГУ-30, ФВУ-1, насос В-2, АБ-48/96, гермозатворы, ГУ-100. Наработка, ТО, износ, подсос взвеси. Три режима питания и три режима службы.</p></div>
+<div class="card sc"><h3>КОНТУР ОХРАНЫ</h3><p>Датчики «Око», видеоконтур «Смотр» с двумя живыми камерами, турель «Гарпун-2», ЭЛР-плиты и гермоблокада «Заслон». Заслон не пускает никого — но удваивает питание и поднимает CO₂.</p></div>
+<div class="card"><h3>ДВА ЯРУСА И МЕТРО</h3><p>Лифт на −8 м: архив с записками первого смотрителя, водозабор, спальни, забой и блок «Полево». После починки ГУ-100 metro привозит в Мёртвый город с лутом ×1.45.</p></div>
+<div class="card rc"><h3>ПОВЕРХНОСТЬ</h3><p>Процедурный рельеф, 12 площадок, руины и тайники по азимутам. Ночь и пылевая буря меняют зрение врагов, щедрость лута и расход фильтра. Четыре типа противников, пять выживших.</p></div>
+<div class="card pc"><h3>ОПТИМИЗАЦИЯ</h3><p>Общая геометрия и статичные матрицы, карта высот, DDA-луч по сетке 8 м, три тира LOD, пул трассеров, инстансинг. Автокачество в шесть ступеней и телеметрия по клавише O.</p></div>
+<div class="card ac"><h3>ЭЛИС-7</h3><p>Текстовый канал без голоса, память имени и разговоров, доверие и ревность с четырьмя ступенями. Спросите «что делать?» — выдаст актуальный план по текущей цели.</p></div>
+</div>
+</section>
+
+<section id="keys">
+<div class="sh"><div><div class="sb">ОРГАН УПРАВЛЕНИЯ · РУССКАЯ РАСКЛАДКА ТОЖЕ</div><h2>КЛАВИШИ</h2></div></div>
+<div class="card"><div class="keys" id="keys"></div>
+<p class="note">На телефоне — экранный стик, зона обзора и одиннадцать кнопок. Игра просит повернуть телефон горизонтально; подсказку можно скрыть нажатием.</p></div>
+</section>
+
+<section id="log">
+<div class="sh"><div><div class="sb">ИСТОРИЯ СБОРОК</div><h2>ОБНОВЛЕНИЯ</h2></div></div>
+<div id="logs"></div>
+</section>
+
+<section id="run">
+<div class="sh"><div><div class="sb">ТРИ СПОСОБА</div><h2>ЗАПУСК</h2></div></div>
+<div class="grid">
+<div class="card pc"><h3>ОНЛАЙН</h3><p>Нажмите <b>«ВОЙТИ В ОБЪЕКТ»</b> вверху страницы. Ничего скачивать не нужно, ядро подтянется с CDN.</p></div>
+<div class="card"><h3>ЛОКАЛЬНО</h3><p>Скачайте <b>game.html</b> и откройте в браузере. Three.js r128 грузится с трёх зеркал подряд.</p></div>
+<div class="card sc"><h3>ПОЛНОСТЬЮ ОФЛАЙН</h3><p>Положите рядом <b>three.min.js</b> версии r128 — загрузчик найдёт его четвёртым. Шрифты необязательны, текстуры и звук генерируются на месте.</p></div>
+</div>
+<div class="card" style="margin-top:11px"><h3>СТРУКТУРА РЕПОЗИТОРИЯ</h3>
+<pre id="tree"><span class="cm">vtoroy-kontur/</span>
+├── index.html      <span class="cm"># этот лендинг</span>
+├── game.html       <span class="cm"># сама игра — один файл</span>
+├── three.min.js    <span class="cm"># опционально, для офлайна</span>
+├── README.md
+└── LICENSE</pre></div>
+<div class="card" style="margin-top:11px"><h3>КЛОНИРОВАТЬ</h3>
+<pre id="clone"><button class="cpy" data-copy="clone">КОПИРОВАТЬ</button><span id="cloneTxt">git clone https://github.com/USERNAME/vtoroy-kontur.git</span></pre>
+<p class="note"><b>О сохранениях.</b> Смена хранится в <code>localStorage</code> под ключом <code>second_contour_final_v1</code>. Хранилище привязано к источнику страницы: сейв с диска не виден на github.io и наоборот.</p></div>
+</section>
+
+<section id="tech">
+<div class="sh"><div><div class="sb">БЕЗ СБОРКИ, БЕЗ ЗАВИСИМОСТЕЙ В РЕПОЗИТОРИИ</div><h2>ТЕХНИКА</h2></div></div>
+<div class="grid">
+<div class="card"><h3>РЕНДЕР</h3><p>Three.js r128, WebGL, ACES Filmic, sRGB. Постобработка собственным шейдером: bloom в два прохода, хроматическая аберрация, виньетка, зерно, тонирование под уровень, пульсация тревоги и гипоксия.</p></div>
+<div class="card"><h3>МАТЕРИАЛЫ</h3><p>Текстуры, карты нормалей и шероховатости рисуются процедурно на canvas при загрузке. Внешних картинок нет.</p></div>
+<div class="card"><h3>ЗВУК</h3><p>Целиком синтезируется через WebAudio: выстрелы, шаги, сервоприводы, сирены, гул объекта, ветер поверхности. Аудиофайлов нет.</p></div>
+<div class="card"><h3>МИР</h3><p>Фрактальный шум с площадками-выравнивателями, карта высот в Float32Array, коллизии и видимость через сетку 8 м и DDA-луч.</p></div>
+</div>
+</section>
+
+<footer>
+ВТОРОЙ КОНТУР · v2.1 «СЛУЖБА И АРСЕНАЛ» · объект «Гнездо»<br>
+Код — <b>MIT</b> · Three.js r128 — MIT · шрифты Oswald и JetBrains Mono — SIL OFL<br>
+Элис пишет <span style="color:var(--al2)">розовым</span>, вы отвечаете <span style="color:var(--yo2)">голубым</span>. Она считает ваши вдохи. <a id="repo2" href="#" target="_blank" rel="noopener">Репозиторий проекта →</a>
+</footer>
+</div>
+<div id="tst"></div>
+<noscript><div style="position:fixed;inset:0;display:grid;place-items:center;background:#060807;color:#ffae2b;font-family:monospace;padding:24px;text-align:center;z-index:99">Для лендинга и игры нужен включённый JavaScript.</div></noscript>
+
+<script>
+(function(){
+'use strict';
+/* ЗАМЕНИТЕ на адрес своего репозитория */
+var REPO='https://github.com/dmitribuskov611-coder/SecondICircuitRemaster';
+
+var $=function(i){return document.getElementById(i);};
+function toast(t,bad){var d=document.createElement('div');d.className='to'+(bad?' bad':'');d.textContent=t;
+$('tst').appendChild(d);setTimeout(function(){d.remove();},2600);}
+
+$('repo').href=REPO;$('repo2').href=REPO;
+$('cloneTxt').textContent='git clone '+REPO+'.git';
+
+var KEYS=[['WASD','движение',''],['SHIFT','бег',''],['CTRL','присед',''],['SPACE','прыжок',''],
+['ЛКМ','огонь / удар',''],['ПКМ','прицел',''],['R','перезарядка',''],['1–7','ствол / нож',''],
+['E','действие',''],['T','камень','gk'],['C','чат Элис','ak'],['B','щит охраны','sk'],
+['L','блокада','sk'],['O','телеметрия','gk'],['F','фонарь',''],['G','фильтр','gk'],
+['H','медикамент',''],['TAB','планшет',''],['ESC','пауза',''],['ENTER','начать смену','']];
+$('keys').innerHTML=KEYS.map(function(k){
+return '<div class="kr"><kbd'+(k[2]?' class="'+k[2]+'"':'')+'>'+k[0]+'</kbd>'+k[1]+'</div>';}).join('');
+
+var LOG=[
+{v:'2.1',n:'СЛУЖБА И АРСЕНАЛ',cur:1,a:['Пункт «ОБ ИГРЕ» в меню и паузе: восемь разделов справочника.','Раздел «ОБНОВЛЕНИЯ» с историей всех версий.','Прокачка: опыт, 30 уровней, очки службы, 10 навыков.','Вкладка планшета «СЛУЖБА» с переподготовкой.','Вкладка «АРСЕНАЛ»: закупка стволов и доработка по пяти направлениям.','Новые стволы: СКС и РПК-74, слоты 6 и 7.','Индикатор уровня и опыта в HUD, значок очков на кнопке планшета.'],c:['Ёмкость фильтра, нагрузка, шум, урон, расход сил и цены зависят от навыков.','ТТХ ствола считаются от доработок и кэшируются.','Оружейная даёт +8 кг и −10 % к цене закупки.'],f:['Лифт больше не выбрасывает в паузу.','Тот же щит применён к переходам через шлюз и метро.','Повторное нажатие E во время поездки игнорируется.']},
+{v:'2.0',n:'ПОЛНАЯ СБОРКА',a:['Все экраны сведены в один HTML-файл.','Загрузчик ядра с четырьмя источниками Three.js r128.','Понятный экран ошибки вместо белого экрана.'],c:['Единый цикл requestAnimationFrame и единое состояние.','Все текстуры рисуются процедурно при старте.'],f:['Убраны дублирующие подписки при переходах.','Закрыты утечки геометрий и материалов.']},
+{v:'1.5',n:'МОБИЛЬНАЯ СМЕНА',a:['Стик, зона обзора и одиннадцать тач-кнопок.','Подсказка о повороте телефона, кнопка полного экрана.'],c:['HUD перестроен под телефон, учтены вырезы и безопасные зоны.'],f:['Клавиатура больше не ломает вёрстку.','Скролл в планшете и чате не перехватывается игрой.']},
+{v:'1.4',n:'ОПТИМИЗАЦИЯ',a:['Телеметрия рендера по клавише O.','Автокачество в шесть ступеней с гистерезисом.'],c:['Общая геометрия, статичные матрицы, карта высот, DDA-луч.','Три тира LOD врагов, пул трассеров, инстансинг.'],f:['Просадки при первом выходе на поверхность устранены.']},
+{v:'1.3',n:'ЭЛИС',a:['Боковой чат: Элис розовым, смотритель голубым.','Доверие, память имени, ревность с четырьмя ступенями.','Рисованное лицо-аватар и быстрые фразы.'],c:['Реакции на ранения, бурю, ночь, рейд и выживших.'],f:['Реплики не повторяются подряд.']},
+{v:'1.2',n:'КОНТУР ОХРАНЫ',a:['Датчики, видеоконтур, турель, ЭЛР-плиты, гермоблокада.','Живые камеры, журнал охраны, скан и ложная сирена.','Рейды с составом группы по уровню угрозы.'],c:['Заслон удваивает питание и поднимает CO₂.'],f:['Турель больше не стреляет сквозь стены.']},
+{v:'1.1',n:'ВТОРОЙ ЯРУС',a:['Ярус B: архив, водозабор, спальни, забой и метро.','Лифт, записки смотрителя, три тайника по азимутам.','ГУ-100 и Мёртвый город с лутом ×1.45.'],c:['Ночь и буря влияют на зрение врагов и расход фильтра.'],f:['Тайники на компасе только после прочтения записки.']},
+{v:'1.0',n:'ПЕРВЫЙ КОНТУР',a:['Бункер и поверхность с семью типами площадок.','Экономика вдохов, CO₂, ФВУ, дизель, аккумулятор, насос.','Четыре типа противников, пять стволов, нож и камень.','Три режима службы, сохранение и загрузка.'],c:[],f:[]}];
+$('logs').innerHTML=LOG.map(function(v,i){
+return '<div class="vcard'+(v.cur?' cur':'')+(i===0?' open':'')+'" data-i="'+i+'">'
++'<div class="vh"><div class="vn">'+v.v+'</div><div class="vt">'+v.n+(v.cur?'<span class="vtag">ТЕКУЩАЯ</span>':'')+'</div><div class="vx">'+(i===0?'−':'+')+'</div></div>'
++'<div class="vb">'
++(v.a.length?'<div class="vs a"><h5>ДОБАВЛЕНО</h5><ul>'+v.a.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>':'')
++(v.c.length?'<div class="vs c"><h5>ИЗМЕНЕНО</h5><ul>'+v.c.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>':'')
++(v.f.length?'<div class="vs f"><h5>ИСПРАВЛЕНО</h5><ul>'+v.f.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>':'')
++'</div></div>';}).join('');
+Array.prototype.forEach.call(document.querySelectorAll('.vh'),function(h){
+h.addEventListener('click',function(){var c=h.parentNode,o=c.classList.toggle('open');
+h.querySelector('.vx').textContent=o?'−':'+';});});
+
+Array.prototype.forEach.call(document.querySelectorAll('.cpy'),function(b){
+b.addEventListener('click',function(){
+var t=$(b.dataset.copy).innerText.replace(/^КОПИРОВАТЬ\s*/,'').trim();
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(t).then(function(){toast('Скопировано');},function(){toast('Не удалось скопировать',1);});}
+else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+try{document.execCommand('copy');toast('Скопировано');}catch(e){toast('Не удалось скопировать',1);}ta.remove();}});});
+
+var links=[].slice.call(document.querySelectorAll('nav a')),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+if('IntersectionObserver' in window){
+var io=new IntersectionObserver(function(es){es.forEach(function(e){
+if(e.isIntersecting){links.forEach(function(a,i){a.classList.toggle('on',secs[i]===e.target);});}});},
+{rootMargin:'-64px 0px -70% 0px',threshold:0});
+secs.forEach(function(s){if(s)io.observe(s);});}
+
+if(location.protocol==='http:'||location.protocol==='https:'){
+fetch('game.html',{method:'HEAD'}).then(function(r){if(!r.ok)$('warn').classList.add('on');})
+.catch(function(){$('warn').classList.add('on');});}
+})();
+</script>
+</body>
+</html>
