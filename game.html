@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ВТОРОЙ КОНТУР — объект «Гнездо» · v2.2</title>
+<title>ВТОРОЙ КОНТУР — объект «Гнездо» · v2.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
@@ -707,7 +707,7 @@ color:var(--sodium);background:rgba(255,174,43,.12);border:1px solid rgba(255,17
 <div class="tbn" id="tSp">БЕГ</div><div class="tbn" id="tSw">СТВОЛ</div><div class="tbn" id="tFi">ФИЛЬТР</div>
 <div class="tbn" id="tMe">МЕД</div><div class="tbn" id="tRo">КАМЕНЬ</div></div>
 <div class="scr on" id="boot"><div class="scrim"></div><div class="sheet">
-<div class="kick">ГРАЖДАНСКАЯ ОБОРОНА · ОБЪЕКТ 7 · СМОТРИТЕЛЬ + ИИ «ЭЛИС»<span class="vchip">v2.2 · КАРТА И МАРШРУТЫ</span></div>
+<div class="kick">ГРАЖДАНСКАЯ ОБОРОНА · ОБЪЕКТ 7 · СМОТРИТЕЛЬ + ИИ «ЭЛИС»<span class="vchip">v2.3 · МОБИЛЬНЫЙ HUD</span></div>
 <h1 class="tit">ВТОРОЙ<br>КОНТУР<span>объект «Гнездо» · всё вместе</span></h1>
 <p class="tag">Не ядерная война. Промышленный <b>Срыв</b> — и в атмосфере осталась <b>взвесь</b>: серая пыль, которая жрёт лёгкие, резину и смазку. Бункер жив сорок лет без людей. Всё исправно. Кончается <b>снабжение</b>.<br>А в жилом отсеке проснулась <i>Элис</i>. Она пишет <i>розовым</i>, вы отвечаете <em>голубым</em>. Она добрая и весёлая.</p>
 <div class="bg"><div>
@@ -860,7 +860,7 @@ var NOTES=[{t:'ЗАПИСЬ 001 · ПЕРВЫЙ СМОТРИТЕЛЬ',b:'Сры�
 {t:'ЗАПИСЬ 033 · ПОСЛЕДНЯЯ',b:'Тихие не злые — они умирают и тянутся к теплу и вибрации. Не стреляй без нужды: звук приводит ещё. Нож тише. И дыши ровно. Паника дороже пуль.'}];
 var CACHES=[{a:40,d:60,l:{a545:60,meds:2,filters:2,food:4}},{a:150,d:85,l:{scrap:20,parts:3,sorb:3,elec:2}},{a:285,d:110,l:{exciter:1,a54r:20,meds:2,solv:2}}];
 var SAVE='second_contour_final_v1',DB=-8,ZS=-31,DECOYS=[];
-var VER='2.2',VNAME='КАРТА, МАРШРУТЫ И МИРНЫЙ РЕЖИМ',transit=false;
+var VER='2.3',VNAME='МОБИЛЬНЫЙ HUD',transit=false;
 var G={mode:'boot',diff:1,qual:'med',auto:true,perfOn:false,uiOpen:false,chatOpen:false,level:'bunker',sens:1,fovBase:82,vol:.8,muted:false,rs:1};
 function secDef(){return{sensors:false,cameras:false,turret:false,traps:false,lockdown:false,lockOn:false,turretAmmo:0,trapCharge:0,threat:0,eta:-1,sirenCd:0,kills:0,shots:0,zaps:0,blocked:0,log:[],warned:0,doorY:3.9};}
 var AL={hist:[],last:{},mem:{talks:0,name:null,last:[]},idle:34,jeal:6,peekT:null,awayT:0,jealLog:[]};
@@ -3787,6 +3787,249 @@ try{for(var _ci=0;_ci<CHANGELOG.length;_ci++)CHANGELOG[_ci].cur=false;
    'Цель задания подсвечивается на компасе отдельной меткой с дистанцией.']});
  if(typeof openVers!=='undefined'){openVers['2.2']=true;openVers['2.1']=false;}}catch(e){}
 V22.initUI();
+
+
+/* ===== v2.3 · МОБИЛЬНЫЙ HUD · МИНИКАРТА БЕЗ СТОЛКНОВЕНИЙ ===== */
+(function(){
+if(typeof V22==='undefined'||!V22||!V22.initUI)return;
+var V23DEF={"w":118,"op":0.94,"fold":false,"auto":true,"span":58,"route":true,"contacts":true,"labels":true,"grid":true};
+/*==V23-LAYOUT-BEGIN==*/
+var V23L={
+ IDS:[['topbar',1.4],['comp',1.6],['vit',2.2],['wpn',2.2],['secbox',2.0],['alarm',1.2],['adock',1.8],['tst',1.0],['pr',2.6],['lh',1.4],['ban',1.2],['bw',1.6]],
+ area:function(a,b){var x=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),
+  y=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return x*y;},
+ collect:function(root,scale,vw,vh){
+  var rr=root.getBoundingClientRect?root.getBoundingClientRect():{left:0,top:0},sc=scale||1,out=[],i;
+  function add(el,k){if(!el||!el.getBoundingClientRect)return;var r=el.getBoundingClientRect();
+   if(r.width<2||r.height<2)return;var st=window.getComputedStyle(el);
+   if(st.display==='none'||st.visibility==='hidden'||parseFloat(st.opacity)<.06)return;
+   out.push({x:(r.left-rr.left)/sc,y:(r.top-rr.top)/sc,w:r.width/sc,h:r.height/sc,k:k});}
+  for(i=0;i<V23L.IDS.length;i++)add(root.querySelector('#'+V23L.IDS[i][0]),V23L.IDS[i][1]);
+  var tb=root.querySelectorAll('#touch .tbn');for(i=0;i<tb.length;i++)add(tb[i],3.2);
+  add(root.querySelector('#stick'),3.0);
+  out.push({x:vw/2-70,y:vh/2-70,w:140,h:140,k:1.4,aim:true});
+  return out;},
+ anchors:function(vw,vh,sa,w,h){
+  var m=8,L=sa.l+m,R=vw-sa.r-m-w,T=sa.t+m,B=vh-sa.b-m-h,cx=(vw-w)/2,cy=(vh-h)/2;
+  return[{id:'НИЗ · ЦЕНТР',l:cx,t:B,p:0},{id:'НИЗ · ЛЕВЕЕ',l:vw*.34-w/2,t:B,p:1},
+   {id:'НИЗ · ПРАВЕЕ',l:vw*.66-w/2,t:B,p:1.6},{id:'ЛЕВЫЙ КРАЙ',l:L,t:cy,p:3},
+   {id:'ПРАВЫЙ КРАЙ',l:R,t:cy,p:3.4},{id:'ЛЕВЫЙ НИЖЕ',l:L,t:B,p:2.6},
+   {id:'ПРАВЫЙ НИЖЕ',l:R,t:B,p:2.9},{id:'ВЕРХ · ЦЕНТР',l:cx,t:T+36,p:4.2},
+   {id:'ЛЕВЫЙ ВЫШЕ',l:L,t:T+152,p:5},{id:'ПРАВЫЙ ВЫШЕ',l:R,t:T+124,p:5.2}];},
+ clamp:function(r,vw,vh,sa){
+  var x=Math.min(Math.max(r.x,sa.l+4),Math.max(sa.l+4,vw-sa.r-4-r.w)),
+      y=Math.min(Math.max(r.y,sa.t+4),Math.max(sa.t+4,vh-sa.b-4-r.h));
+  return{x:x,y:y,w:r.w,h:r.h};},
+ place:function(vw,vh,sa,w,h,obs,opt){
+  opt=opt||{};var chrome=opt.chrome!==undefined?opt.chrome:(h-w),sizes=opt.sizes||[w],res=null,i,j,k;
+  for(i=0;i<sizes.length;i++){
+   var sw=Math.min(sizes[i],vw-sa.l-sa.r-12),sh=sw+chrome;
+   if(sh>vh-sa.t-sa.b-12)continue;
+   var A=V23L.anchors(vw,vh,sa,sw,sh),best=null;
+   for(j=0;j<A.length;j++){
+    var r=V23L.clamp({x:A[j].l,y:A[j].t,w:sw,h:sh},vw,vh,sa),ov=0;
+    for(k=0;k<obs.length;k++)ov+=V23L.area(r,obs[k])*(obs[k].k||1);
+    var sc2=ov*.6+A[j].p*800;
+    if(!best||sc2<best.score)best={x:r.x,y:r.y,w:sw,h:sh,id:A[j].id,score:sc2,overlap:ov};}
+   if(best&&(!res||best.score<res.score))res=best;
+   if(best&&best.overlap<80){res=best;break;}}
+  if(!res)res={x:sa.l+8,y:Math.max(sa.t+8,vh-sa.b-h-8),w:w,h:h,id:'ЗАПАСНОЙ',score:1e9,overlap:1e9};
+  res.fold=!!(opt.allowFold&&res.overlap>1400);return res;}
+};
+/*==V23-LAYOUT-END==*/
+/*==V23-PAINT-BEGIN==*/
+var V23P={
+ paint:function(cv,S,C){
+  if(!cv||!cv.getContext)return;var x=cv.getContext('2d'),W=cv.width,H=cv.height,i,j,TAU=Math.PI*2;
+  x.fillStyle='#080b09';x.fillRect(0,0,W,H);
+  var span=S.span,sc=Math.min(W,H)/span,cxw=S.bunker?0:S.px,czw=S.bunker?(S.deck?-55:-8):S.pz;
+  function X(v){return W/2+(v-cxw)*sc;}function Z(v){return H/2+(v-czw)*sc;}
+  var fs=Math.max(8,Math.round(W/26));
+  if(C.grid){x.strokeStyle='rgba(183,188,178,.07)';x.lineWidth=1;var st=S.bunker?10:25;
+   for(i=Math.floor((cxw-span)/st)*st;i<=cxw+span;i+=st){x.beginPath();x.moveTo(X(i),0);x.lineTo(X(i),H);x.stroke();}
+   for(i=Math.floor((czw-span)/st)*st;i<=czw+span;i+=st){x.beginPath();x.moveTo(0,Z(i));x.lineTo(W,Z(i));x.stroke();}}
+  x.font=fs+'px JetBrains Mono, monospace';x.textAlign='center';
+  if(S.bunker){
+   var za=S.deck?-76.4:-28.4,zb=S.deck?-32.2:12.4;
+   x.fillStyle='rgba(30,36,34,.92)';x.fillRect(X(-2.2),Z(za),4.4*sc,(zb-za)*sc);
+   x.strokeStyle='rgba(255,174,43,.35)';x.lineWidth=1;x.strokeRect(X(-2.2),Z(za),4.4*sc,(zb-za)*sc);
+   if(!S.deck){x.fillStyle='rgba(30,36,34,.92)';x.fillRect(X(-4.5),Z(4),9*sc,8.4*sc);x.strokeRect(X(-4.5),Z(4),9*sc,8.4*sc);}
+   for(i=0;i<S.rooms.length;i++){var rm=S.rooms[i];if((rm.f||0)!==S.deck)continue;
+    var rx=rm.s>0?2:-11,hot=S.target&&S.target.bunker&&Math.abs(S.target.z-rm.z)<4.6&&((S.target.x>0)===(rm.s>0));
+    x.fillStyle=hot?'rgba(255,174,43,.18)':'rgba(20,24,21,.92)';x.fillRect(X(rx),Z(rm.z-4),9*sc,8*sc);
+    x.strokeStyle=hot?'rgba(255,174,43,.85)':'rgba(183,188,178,.25)';x.strokeRect(X(rx),Z(rm.z-4),9*sc,8*sc);
+    if(C.labels){x.fillStyle=hot?'#ffae2b':'#8d948a';x.fillText(rm.n,X(rx+4.5),Z(rm.z)+3);}}
+  }else{
+   x.strokeStyle='rgba(90,94,86,.55)';x.lineWidth=Math.max(2,3*sc);x.beginPath();
+   for(i=-150;i<=150;i+=10){var zz=Math.sin(i*.02)*8;if(i===-150)x.moveTo(X(i),Z(zz));else x.lineTo(X(i),Z(zz));}
+   x.stroke();x.lineWidth=1;
+   for(i=0;i<S.sites.length;i++){var s=S.sites[i];
+    x.fillStyle=s.spec?'#a6f024':'#49c6f0';x.fillRect(X(s.x)-4,Z(s.z)-4,8,8);
+    if(C.labels){x.fillStyle='#c8cdc3';x.fillText(s.n,X(s.x),Z(s.z)-8);}}
+   for(i=0;i<S.caches.length;i++){var c=S.caches[i];x.fillStyle='#ffd08a';x.beginPath();x.arc(X(c.x),Z(c.z),3.5,0,TAU);x.fill();}
+   x.fillStyle='#ffae2b';x.fillRect(X(0)-5,Z(0)-5,10,10);
+   if(C.labels){x.fillText(S.hatch,X(0),Z(0)-9);}}
+  for(i=0;i<S.marks.length;i++){var b=S.marks[i];if((b.f||0)!==S.deck&&S.bunker)continue;
+   x.fillStyle='#ffae2b';x.fillRect(X(b.x)-3,Z(b.z)-3,6,6);
+   if(C.labels){x.fillStyle='#c8cdc3';x.fillText(b.n,X(b.x),Z(b.z)-7);}}
+  if(C.route)for(i=0;i<S.route.length;i++){var p=S.route[i];if(!p||p.length<2)continue;
+   x.strokeStyle=i===0?'rgba(255,174,43,.95)':'rgba(255,174,43,.4)';x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();
+   for(j=0;j<p.length;j++){if(j===0)x.moveTo(X(p[j].x),Z(p[j].z));else x.lineTo(X(p[j].x),Z(p[j].z));}
+   x.stroke();x.setLineDash([]);x.lineWidth=1;
+   for(j=1;j<p.length;j++){x.fillStyle='rgba(255,208,138,.9)';x.beginPath();x.arc(X(p[j].x),Z(p[j].z),2.4,0,TAU);x.fill();}}
+  if(C.contacts)for(i=0;i<S.foes.length;i++){var e=S.foes[i];x.fillStyle='#e0452a';x.beginPath();x.arc(X(e.x),Z(e.z),3,0,TAU);x.fill();}
+  if(S.target&&S.target.deck===S.deck&&S.target.bunker===S.bunker){
+   var pr=6+Math.abs(Math.sin(Date.now()/380))*4;x.strokeStyle='#a6f024';x.lineWidth=2;
+   x.beginPath();x.arc(X(S.target.x),Z(S.target.z),pr,0,TAU);x.stroke();x.lineWidth=1;
+   if(C.labels){x.fillStyle='#a6f024';x.fillText(S.target.n,X(S.target.x),Z(S.target.z)-pr-5);}}
+  if(!S.bunker||S.pdeck===S.deck){x.save();x.translate(X(S.px),Z(S.pz));x.rotate(-S.yaw);
+   x.fillStyle='rgba(159,228,255,.16)';x.beginPath();x.moveTo(0,0);x.arc(0,0,26,-Math.PI/2-.5,-Math.PI/2+.5);x.closePath();x.fill();
+   x.fillStyle='#9fe4ff';x.beginPath();x.moveTo(0,-8);x.lineTo(5,6);x.lineTo(0,3);x.lineTo(-5,6);x.closePath();x.fill();x.restore();}
+  x.strokeStyle='rgba(255,174,43,.35)';x.lineWidth=1;x.strokeRect(.5,.5,W-1,H-1);
+  if(C.labels){x.textAlign='left';x.fillStyle='#ffae2b';x.fillText(S.bunker?('ЯРУС '+(S.deck?'B':'A')):'С ↑',6,12);
+   x.textAlign='right';x.fillStyle='#7d857c';x.fillText(Math.round(span)+' м',W-6,H-6);}}
+};
+/*==V23-PAINT-END==*/
+var C={w:V23DEF.w||0,op:V23DEF.op,fold:!!V23DEF.fold,auto:V23DEF.auto!==false,pos:null,
+ route:V23DEF.route!==false,contacts:V23DEF.contacts!==false,labels:V23DEF.labels!==false,grid:V23DEF.grid!==false};
+try{var sv=JSON.parse(localStorage.getItem('sc_v23_hud')||'{}');
+ ['w','op','fold','auto','pos','route','contacts','labels','grid'].forEach(function(k){if(sv[k]!==undefined&&sv[k]!==null)C[k]=sv[k];});}catch(e){}
+V22.op=C.op;if(V23DEF.span)V22.span=V23DEF.span;
+function save(){try{localStorage.setItem('sc_v23_hud',JSON.stringify(C));}catch(e){}}
+function mob(){return (typeof isTouch!=='undefined'&&isTouch)||window.innerWidth<860;}
+var probe=document.createElement('div');
+probe.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+document.body.appendChild(probe);
+function safe(){var c=getComputedStyle(probe);return{t:parseFloat(c.paddingTop)||0,r:parseFloat(c.paddingRight)||0,b:parseFloat(c.paddingBottom)||0,l:parseFloat(c.paddingLeft)||0};}
+var st=document.createElement('style');st.id='v23css';
+st.textContent='#v22mini{pointer-events:none;transition:opacity .18s}'+
+'#v22mini .h,#v22mini .f{pointer-events:auto}'+
+'#v22mini .h{align-items:center;min-height:22px}'+
+'#v22mini .h em,#v22mini .f .btns em{font-style:normal;display:grid;place-items:center;cursor:pointer;'+
+'border:1px solid rgba(255,174,43,.4);color:var(--amber);line-height:1}'+
+'#v22mini .h em{width:16px;height:16px;flex:0 0 16px;font-size:11px}'+
+'#v22mini .f .btns{display:flex;gap:4px;margin-left:auto}'+
+'#v22mini .f .btns em{width:20px;height:17px;font-size:10px}'+
+'#v22mini .h em:active,#v22mini .f .btns em:active{background:rgba(255,174,43,.22);color:var(--sodium)}'+
+'#v22mini.fold{width:auto!important;min-width:128px}#v22mini.fold canvas,#v22mini.fold .f{display:none}'+
+'#v22mini.fold .h{border-bottom:0}'+
+'@media(max-width:860px){#v22mini .h{font-size:8.5px;padding:5px 6px;min-height:24px}'+
+'#v22mini .f{padding:4px 5px;min-height:24px}#v22mini .f #v22ml,#v22mini .f #v22mode{display:none}'+
+'#v22mini .f .btns em{width:26px;height:20px;font-size:12px}#v22mini .h em{width:20px;height:20px;flex:0 0 20px;font-size:13px}'+
+'#v22map .xb{width:34px;height:34px;font-size:14px}#v22map .v22side{max-height:24vh}'+
+'#v22map .v22bar .act{padding:9px 11px;font-size:10.5px}}';
+document.head.appendChild(st);
+var m=$('v22mini');if(!m)return;
+m.innerHTML='<div class="h" id="v23h"><b id="v22mt">ЦЕЛЬ</b><span id="v22md">—</span><em data-v23="fold">−</em></div>'+
+'<canvas id="v22mc" width="220" height="220"></canvas>'+
+'<div class="f"><span id="v22ml">N — карта</span><span id="v22mode"></span>'+
+'<span class="btns"><em data-v23="cycle">◎</em><em data-v23="full">⤢</em></span></div>';
+var head=$('v23h'),drag=null;
+head.addEventListener('pointerdown',function(e){
+ if(e.target&&e.target.dataset&&e.target.dataset.v23)return;
+ drag={x:e.clientX,y:e.clientY,l:m.offsetLeft,t:m.offsetTop};
+ try{head.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();e.stopPropagation();},true);
+head.addEventListener('pointermove',function(e){if(!drag)return;
+ var vw=window.innerWidth,vh=window.innerHeight,sa=safe();
+ var l=Math.min(Math.max(drag.l+e.clientX-drag.x,sa.l+4),vw-sa.r-4-m.offsetWidth),
+     t=Math.min(Math.max(drag.t+e.clientY-drag.y,sa.t+4),vh-sa.b-4-m.offsetHeight);
+ m.style.left=l+'px';m.style.top=t+'px';m.style.right='auto';m.style.bottom='auto';
+ C.pos={x:l,y:t};C.auto=false;e.preventDefault();e.stopPropagation();},true);
+head.addEventListener('pointerup',function(e){if(drag){drag=null;save();e.stopPropagation();}},true);
+function shortName(n){n=String(n||'');var p=n.split(' ')[0];return p.length>10?p.slice(0,9):p;}
+function state(){
+ var bunker=G.level==='bunker',dk=(P.pos.y<-4?1:0),rt=V22.rt,i,
+  S={bunker:bunker,deck:bunker?dk:0,pdeck:dk,px:P.pos.x,pz:P.pos.z,yaw:P.yaw,
+   span:C.spanOverride||(bunker?58:150),rooms:[],marks:[],sites:[],caches:[],foes:[],route:[],target:null,hatch:G.region==='city'?'ПОЛЕВО':'ГНЕЗДО'};
+ if(bunker){
+  var all=FIXED.concat(builtRooms());
+  for(i=0;i<all.length;i++)S.rooms.push({s:all[i].s,z:all[i].z,f:all[i].f||0,n:shortName(RN[all[i].id]||all[i].id)});
+  var B=V22.B,ks=dk?['lb','metro','arch','zab']:['air','la'];
+  for(i=0;i<ks.length;i++)S.marks.push({x:B[ks[i]].x,z:B[ks[i]].z,f:B[ks[i]].f,n:B[ks[i]].s});
+ }else{
+  for(i=0;i<G.sites.length;i++){var s=G.sites[i];if(!(s.found||has('radio')))continue;
+   S.sites.push({x:s.x,z:s.z,n:s.s,spec:s.def&&s.def.special&&!G.b64i});}
+  if(G.region==='home'&&LV&&LV.caches)for(i=0;i<LV.caches.length;i++){var c=LV.caches[i];
+   if(G.notes[c.i]&&!G.dug[c.i])S.caches.push({x:c.x,z:c.z});}
+ }
+ if(LV&&LV.foes)for(i=0;i<LV.foes.length;i++){var e=LV.foes[i];if(!e.dead&&e.alert>.5)S.foes.push({x:e.pos.x,z:e.pos.z});}
+ if(rt){
+  for(i=0;i<rt.legs.length;i++){var L=rt.legs[i];
+   if(L.t!=='walk'||!L.pts||L.pts.length<2)continue;
+   if(L.lv!==(bunker?'bunker':'surface'))continue;
+   if(bunker&&(L.deck||0)!==dk)continue;S.route.push(L.pts);}
+  if(rt.t&&rt.t.x!==null&&rt.t.x!==undefined)
+   S.target={x:rt.t.x,z:rt.t.z,n:rt.t.s||'ЦЕЛЬ',bunker:rt.t.lv==='bunker',deck:rt.t.deck||0};}
+ return S;}
+var _paint=V22.paint;
+V22.paint=function(cv,big){if(cv&&cv.id==='v22mc'){V23P.paint(cv,state(),C);return;}return _paint(cv,big);};
+V22.applyMini=function(){
+ var mm=$('v22mini');if(!mm)return;
+ mm.classList.toggle('fold',C.fold);mm.style.opacity=String(C.op);
+ var mobile=mob(),vw=window.innerWidth,vh=window.innerHeight,sa=safe();
+ var presets=mobile?[96,118,146]:[150,186,232];
+ var w=C.w>0?C.w:(presets[V22.size]||presets[1]);
+ mm.style.width=C.fold?'auto':(w+'px');
+ var mw=mm.offsetWidth,mh=mm.offsetHeight,chrome=Math.max(30,mh-mw);
+ if(!mobile&&!C.pos&&!C.auto){mm.style.left='12px';mm.style.bottom='196px';mm.style.top='auto';mm.style.right='auto';return;}
+ if(C.pos){
+  var l=Math.min(Math.max(C.pos.x,sa.l+4),Math.max(sa.l+4,vw-sa.r-4-mw)),
+      t=Math.min(Math.max(C.pos.y,sa.t+4),Math.max(sa.t+4,vh-sa.b-4-mh));
+  mm.style.left=Math.round(l)+'px';mm.style.top=Math.round(t)+'px';mm.style.right='auto';mm.style.bottom='auto';return;}
+ var obs=V23L.collect(document,1,vw,vh),sizes=C.fold?[mw]:[w,Math.round(w*.86),Math.round(w*.72),84];
+ var r=V23L.place(vw,vh,sa,mw,mh,obs,{sizes:sizes,chrome:chrome,allowFold:true});
+ if(r.fold&&!C.fold){C.fold=true;save();mm.classList.add('fold');mm.style.width='auto';
+  mw=mm.offsetWidth;mh=mm.offsetHeight;
+  r=V23L.place(vw,vh,sa,mw,mh,obs,{sizes:[mw],chrome:0,allowFold:false});}
+ if(!C.fold&&Math.abs(r.w-mw)>1)mm.style.width=r.w+'px';
+ mm.style.left=Math.round(r.x)+'px';mm.style.top=Math.round(r.y)+'px';mm.style.right='auto';mm.style.bottom='auto';};
+var _sync=V22.syncUI;V22.syncUI=function(){_sync();try{
+ var mm=$('v22mini');if(!mm)return;mm.classList.toggle('fold',C.fold);mm.style.opacity=String(C.op);
+ var fb=mm.querySelector('[data-v23="fold"]');if(fb)fb.textContent=C.fold?'+':'−';}catch(e){}};
+var _tick=V22.tick;V22.tick=function(){if(!V22.tgt&&V22.autoTarget){V22.tgt=V22.autoTarget();V22.dirty=true;}_tick();};
+var _open=V22.openFS;V22.openFS=function(){_open();try{$('v22map').classList.toggle('mob',mob());}catch(e){}};
+function cycle(){var Q=V22.qTargets(),i,idx=-1;
+ for(i=0;i<Q.length;i++)if(Q[i].id===V22.tgt){idx=i;break;}
+ for(i=1;i<=Q.length;i++){var q=Q[(idx+i+Q.length)%Q.length];if(!q.done){V22.tgt=q.id;break;}}
+ V22.dirty=true;V22.save();V22.calc();V22.refresh();
+ toast('Цель: <b>'+V22.find(V22.tgt).n+'</b>','info');}
+document.addEventListener('click',function(ev){
+ var t=ev.target.closest?ev.target.closest('[data-v23]'):null;if(!t)return;
+ var a=t.dataset.v23;ev.stopPropagation();ev.preventDefault();
+ if(a==='fold'){C.fold=!C.fold;save();V22.applyMini();V22.syncUI();sfx('ui');return;}
+ if(a==='full'){if(C.fold){C.fold=false;save();V22.applyMini();}V22.openFS();return;}
+ if(a==='cycle'){cycle();sfx('ui');return;}
+ if(a==='reset'){C.pos=null;C.auto=true;C.w=0;save();V22.applyMini();toast('Миникарта возвращена в свободную зону','info');return;}
+ if(a==='auto'){C.auto=!C.auto;if(C.auto)C.pos=null;save();V22.applyMini();return;}},true);
+document.addEventListener('touchstart',function(ev){
+ var t=ev.target.closest?ev.target.closest('#v22mini .h,#v22mini .f'):null;
+ if(t)ev.stopPropagation();},true);
+var _rs=null;
+window.addEventListener('resize',function(){clearTimeout(_rs);_rs=setTimeout(function(){V22.applyMini();},90);});
+window.addEventListener('orientationchange',function(){C.pos=null;C.auto=true;save();setTimeout(V22.applyMini,260);});
+try{var pg=document.querySelector('#pause .g2');
+ if(pg){var cd=document.createElement('div');cd.className='card';cd.style.marginTop='12px';
+  cd.innerHTML='<h3>МИНИКАРТА · v2.3</h3><p class="nt" style="margin:0 0 8px">Место считается по занятым зонам интерфейса. Перетаскивание отключает авто-размещение.</p>'+
+  '<button class="act go" data-v23="reset">ВЕРНУТЬ В СВОБОДНУЮ ЗОНУ</button>'+
+  '<button class="act" data-v23="fold">СВЕРНУТЬ / РАЗВЕРНУТЬ</button>'+
+  '<button class="act sec" data-v23="cycle">СЛЕДУЮЩАЯ ЦЕЛЬ</button>';
+  pg.appendChild(cd);}}catch(e){}
+try{for(var i2=0;i2<CHANGELOG.length;i2++)CHANGELOG[i2].cur=false;
+ CHANGELOG.unshift({v:'2.3',n:'МОБИЛЬНЫЙ HUD',d:'ТЕКУЩАЯ СБОРКА',cur:true,
+  add:['<b>Авто-размещение миникарты</b>: место считается по реальным прямоугольникам HUD — витальные, ствол, щит, компас, тач-кнопки, стик, подсказка действия и зона прицела.',
+   '<b>Складывание в строку</b>: если свободной зоны нет, карта сворачивается в компактную полоску «цель · дистанция». Кнопка − / + в заголовке.',
+   '<b>Кнопки на карте</b>: ◎ — следующее задание, ⤢ — полная карта. На телефоне увеличены до 26×20.',
+   '<b>Возврат в свободную зону</b> в паузе: сбрасывает ручную позицию и размер.',
+   'Учёт вырезов экрана через реальные env(safe-area-inset-*) и пересчёт при повороте телефона.'],
+  chg:['<b>Канвас миникарты больше не перехватывает касания</b>: обзор и огонь работают сквозь карту,拖动 только за заголовок.',
+   'Миникарта на телефоне уменьшена до 96/118/146 px и уходит в нижний центр — блок ствола и кнопки огня свободны.',
+   'Цель задания выбирается автоматически при старте и при загрузке сохранения — «МАРШРУТ НЕ ЗАДАН» больше не появляется.',
+   'Подписи комнат сокращены, шрифт масштабируется под размер канваса.'],
+  fix:['Миникарта не перекрывает блок оружия и тач-кнопки на телефоне.',
+   'Полная карта на телефоне: крупная кнопка закрытия, компактнее список, шире кнопки управления.']});
+ if(typeof openVers!=='undefined'){openVers['2.3']=true;openVers['2.2']=false;}}catch(e){}
+V22.applyMini();V22.syncUI();
+})();
 
 /* ===== BOOT ===== */
 initRender();buildTextures();buildMats();enhanceMats();
