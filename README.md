@@ -1,6 +1,6 @@
 # ВТОРОЙ КОНТУР — объект «Гнездо»
 
-![version](https://img.shields.io/badge/version-2.4-a6f024)
+![version](https://img.shields.io/badge/version-2.6-a6f024)
 ![three.js](https://img.shields.io/badge/three.js-r128-49c6f0)
 ![build](https://img.shields.io/badge/build-one%20HTML%20file-e0452a)
 ![site](https://img.shields.io/website?url=https%3A%2F%2Fdmitribuskov811-coder.github.io%2FSecondICircuitRemaster%2F&label=%D1%81%D0%B0%D0%B9%D1%82)
